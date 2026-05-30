@@ -1,0 +1,18 @@
+{
+    "validUsers": [
+        {
+            "username": "test.user.opencart@gmail.com",
+            "password": "Test@12345"
+        }
+    ],
+    "invalidUsers": [
+        {
+            "username": "test.opencart@gmail.com",
+            "password": "Test@12345"
+        },
+        {
+            "username": "test.user.opencart@gmail.com",
+            "password": "Test"
+        }
+    ]
+}

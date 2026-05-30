@@ -1,0 +1,17 @@
+{
+  "name": "opencart-ui-automation-framework",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+   "smoke": "npx playwright test 'tests/cart-and-product.spec.js' --project 'chromium'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.2.1"
+  }
+}
