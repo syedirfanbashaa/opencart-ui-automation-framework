@@ -1,13 +1,3 @@
-// Used in:
-// TC-02 (Valid login)
-// TC-03 (Invalid login)
-// Handles:
-// Email input
-// Pasword input
-// Login button
-// Login error message
-
-
 export default class LoginPage {
     constructor(page) {
         this.page = page;
@@ -21,7 +11,8 @@ export default class LoginPage {
     }
 
     async open() {
-        await this.page.goto('');
+        // domcontentloaded is faster and more stable than waiting for all demo-site assets.
+        await this.page.goto('', { waitUntil: 'domcontentloaded' });
     }
 
     async openMyAccountMenu() {
@@ -32,6 +23,7 @@ export default class LoginPage {
     }
 
     async goToLoginPage() {
+        // Open the storefront and use the header menu to reach the login page.
         await this.open();
         await this.openMyAccountMenu();
         await this.navigateToLogin();

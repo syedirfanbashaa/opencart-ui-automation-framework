@@ -1,0 +1,13 @@
+{
+  "billingAddress": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "company": "OpenCart QA",
+    "address1": "123 Test Street",
+    "address2": "Suite 5",
+    "city": "Bengaluru",
+    "postCode": "516001",
+    "country": "India",
+    "state": "Karnataka"
+  }
+}

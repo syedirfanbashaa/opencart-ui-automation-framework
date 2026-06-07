@@ -1,61 +1,49 @@
-import {test, expect, request } from '@playwright/test';
-import HomePage  from "../pages/home-page";
-import LoginPage  from "../pages/login-page";
+import { test, expect } from '../fixtures/base.fixture';
+import LoginPage from '../pages/login-page';
+import HomePage from '../pages/home-page';
 import ProductPage from '../pages/product-page';
+import CartPage from '../pages/cart-page';
 import CheckoutPage from '../pages/checkout-page';
-import  {verifyPageTitle, verifyToBeVisible} from '../helpers/common-verifications';
+import { verifyPageTitle } from '../helpers/common-verifications';
 import { PRODUCTS } from '../testdata/products';
-import userData from '../testdata/users.json' assert { type: 'json'};
+import userData from '../testdata/users.json' assert { type: 'json' };
 
-
-test('Search product and add to cart', async ({page})=>{
+test('Search product and add to cart @smoke', async ({ page }) => {
     const homePage = new HomePage(page);
+    const productPage = new ProductPage(page);
+    const cartPage = new CartPage(page);
+
+    // Search for a product, add it to the mini cart, and verify it appears there.
     await homePage.open();
     await verifyPageTitle(page, 'Your Store');
     await homePage.searchProduct(PRODUCTS.IPHONE);
-    const productPage = new ProductPage(page);
     await productPage.addToCart(PRODUCTS.IPHONE);
-    await homePage.openCart();
-    await expect(productPage.cartItems).toContainText(PRODUCTS.IPHONE)
+    await cartPage.openMiniCart();
+    await expect(cartPage.cartItems).toContainText(PRODUCTS.IPHONE);
 
 })
 
-test.only('should complete checkout flow successfully for registered user', async ({ page }) => {
-
+test('should start checkout flow successfully for registered user @regression', async ({ page }) => {
     const loginPage = new LoginPage(page);
+    const homePage = new HomePage(page);
+    const productPage = new ProductPage(page);
+    const cartPage = new CartPage(page);
+    const checkoutPage = new CheckoutPage(page);
     const { username, password } = userData.validUsers[0];
+
+    // Login first because this scenario validates checkout access for a registered user.
     await loginPage.goToLoginPage();
     await loginPage.login(username, password);
-    await verifyToBeVisible(loginPage.logoutLink);
-    // reuse login code using fixtures
-     const homePage = new HomePage(page);
-    await homePage.openCart();
- //await page.pause();
-const removeButtons = page.locator('.btn-danger');
+    await expect(loginPage.logoutLink).toBeVisible();
 
-const count = await removeButtons.count();
-
-for (let i = 0; i < count; i++) {
-  await removeButtons.first().click();
- 
-}
+    // Start from an empty cart so previous demo-site state does not affect the test.
+    await cartPage.clearMiniCart();
+    await homePage.open();
     await homePage.searchProduct(PRODUCTS.MACBOOK);
-    const productPage = new ProductPage(page);
     await productPage.addToCart(PRODUCTS.MACBOOK);
     await expect(homePage.cartButton).toContainText('1 item(s) ');
-    await homePage.openCart();
-    await productPage.openCheckout();
-    const checkoutPage = new CheckoutPage(page);
-    
-    await checkoutPage.setBillingNewAddress('firstName','lastName', 'company', 'address1', 'address2', 'city', '516001', 'India', 'Andhra Pradesh');
-    await checkoutPage.clickContinueButton();
-    //await page.pause();
-    await checkoutPage.acceptTermsAndCondtionsCheckbox();
-    await checkoutPage.clickContinueButton();
-    await expect(checkoutPage.dataLoadingText).not.toBeVisible();
-    await checkoutPage.clickConfirmButton();
-    await expect(checkoutPage.orderPlaceMessage).toBeVisible();
 
-    
-    await page.pause();
+    // This test only verifies that checkout starts; full order placement is in checkout.spec.js.
+    await cartPage.openCheckoutFromMiniCart();
+    await expect(checkoutPage.checkoutHeading).toBeVisible();
 });
